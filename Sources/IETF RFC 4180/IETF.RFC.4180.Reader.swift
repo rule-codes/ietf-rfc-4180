@@ -30,14 +30,21 @@ extension IETF.RFC.`4180` {
 }
 
 extension IETF.RFC.`4180`.Reader {
+    @inlinable
     public mutating func read(
         _ piece: some Swift.Sequence<Byte>,
         record body: (IETF.RFC.`4180`.Record) -> Void
     ) throws(IETF.RFC.`4180`.Error) {
         for byte in piece {
-            if let record = try take(byte.bitPattern) { body(record) }
-            advance(past: byte.bitPattern)
+            if let record = try read(byte.bitPattern) { body(record) }
         }
+    }
+
+    @usableFromInline
+    mutating func read(_ octet: UInt8) throws(IETF.RFC.`4180`.Error) -> IETF.RFC.`4180`.Record? {
+        let record = try take(octet)
+        advance(past: octet)
+        return record
     }
 
     public mutating func finish() throws(IETF.RFC.`4180`.Error) -> IETF.RFC.`4180`.Record? {
@@ -111,6 +118,7 @@ extension IETF.RFC.`4180`.Reader {
 
     private mutating func endField() throws(IETF.RFC.`4180`.Error) {
         guard let text = String(validating: field, as: UTF8.self) else { throw IETF.RFC.`4180`.Error(.encoding, at: start) }
+        if fields.isEmpty, let expected { fields.reserveCapacity(expected) }
         fields.append(text)
         field.removeAll(keepingCapacity: true)
         state = .start

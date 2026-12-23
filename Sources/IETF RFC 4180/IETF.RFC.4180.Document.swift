@@ -15,6 +15,7 @@ extension IETF.RFC.`4180` {
 }
 
 extension IETF.RFC.`4180`.Document {
+    @inlinable
     public init(
         _ bytes: some Swift.Sequence<Byte>,
         format: IETF.RFC.`4180`.Format = IETF.RFC.`4180`.Format()
@@ -23,7 +24,12 @@ extension IETF.RFC.`4180`.Document {
         var records: [IETF.RFC.`4180`.Record] = []
         try reader.read(bytes) { records.append($0) }
         if let last = try reader.finish() { records.append(last) }
-        switch format.header {
+        try self.init(read: records, header: format.header)
+    }
+
+    @usableFromInline
+    init(read records: [IETF.RFC.`4180`.Record], header: IETF.RFC.`4180`.Header) throws(IETF.RFC.`4180`.Error) {
+        switch header {
         case .absent: self.init(records: records)
 
         case .present:

@@ -6,8 +6,9 @@ extension IETF.RFC.`4180`.Document {
         into buffer: inout some RangeReplaceableCollection<Byte>,
         format: IETF.RFC.`4180`.Format = IETF.RFC.`4180`.Format()
     ) {
-        var isFirst = true
-        for record in [header].compactMap(\.self) + records {
+        header?.serialize(into: &buffer, format: format)
+        var isFirst = header == nil
+        for record in records {
             if !isFirst { Self.end(format.ending, into: &buffer) }
             record.serialize(into: &buffer, format: format)
             isFirst = false
