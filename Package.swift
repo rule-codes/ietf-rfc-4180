@@ -24,11 +24,13 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/parser", branch: "main"),
         .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
             name: "IETF RFC 4180",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
