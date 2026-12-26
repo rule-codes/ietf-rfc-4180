@@ -34,6 +34,34 @@ import Text
         #expect(try Document(text, format: Format(strictness: .lenient)).records.count == 2)
     }
 
+    @Test(arguments: [
+        ("a\tb", error(.control, 1, 2)),
+        ("\0", error(.control, 1, 1)),
+        ("a,b\r\nc,\u{1B}", error(.control, 2, 3)),
+        ("a\r\n\"b\r\n\u{7F}\"", error(.control, 3, 1)),
+        ("\"\t\"", error(.control, 1, 2)),
+    ])
+    func `a control character is refused when read strictly and is text when read leniently`(
+        text: String,
+        expected: IETF.RFC.`4180`.Error
+    ) throws(IETF.RFC.`4180`.Error) {
+        #expect(throws: expected) { try Document(text) }
+        let fields = try Document(text, format: Format(strictness: .lenient)).records.flatMap(\.fields)
+        #expect(fields.joined().unicodeScalars.contains { $0.value < 0x20 && $0 != "\r" && $0 != "\n" || $0.value == 0x7F })
+    }
+
+    @Test
+    func `a separator that is a control character parts fields and may stand in a quoted one`() throws(IETF.RFC.`4180`.Error) {
+        let format = Format(separator: .tab)
+        #expect(try Document("a\t\"b\tc\"", format: format).records.map(\.fields) == [["a", "b\tc"]])
+        #expect(throws: Self.error(.control, 1, 3)) { try Document("a\t\0", format: format) }
+    }
+
+    @Test
+    func `characters outside ASCII are text when read strictly`() throws(IETF.RFC.`4180`.Error) {
+        #expect(try Document("é,\u{85}").records.map(\.fields) == [["é", "\u{85}"]])
+    }
+
     @Test
     func `lenient reading takes records of another length and still refuses broken quotes`() throws(IETF.RFC.`4180`.Error) {
         let format = Format(strictness: .lenient)

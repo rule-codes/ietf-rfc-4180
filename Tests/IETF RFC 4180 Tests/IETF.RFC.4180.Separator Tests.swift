@@ -22,7 +22,7 @@ import Testing
             .tab: ["a;b,c", "d"],
         ]
         for (separator, expected) in fields {
-            let document = try IETF.RFC.`4180`.Document(text, format: IETF.RFC.`4180`.Format(separator: separator))
+            let document = try IETF.RFC.`4180`.Document(text, format: IETF.RFC.`4180`.Format(separator: separator, strictness: .lenient))
             #expect(document.records.map(\.fields) == [expected])
         }
     }

@@ -63,4 +63,3 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 - The media type `text/csv` (sections 3 and 4): another package's, [iana-media-types](https://github.com/rule-codes/iana-media-types). The values of its parameter `header` are here, as `Header`.
 - The introduction and the security advice (sections 1 and 5): they ask nothing that code can carry out.
-- Not done yet: strict reading does not refuse control characters in a field (rule `TEXTDATA`), [rule-codes/Issues#346](https://github.com/rule-codes/Issues/issues/346).

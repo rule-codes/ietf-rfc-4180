@@ -13,7 +13,7 @@ import Testing
         Document(records: [Record("")]),
         Document(records: [Record("a"), Record("")]),
         Document(records: [Record("", ""), Record("", "")]),
-        Document(records: [Record("a,b;c\td", "say \"yes\""), Record("one\r\ntwo\nthree\rfour", "\"")]),
+        Document(records: [Record("a,b;c d", "say \"yes\""), Record("one\r\ntwo\nthree\rfour", "\"")]),
         Document(records: [Record(" spaced ", "naïve 🙂"), Record("\"\"", ",")]),
         Document(header: Record("name", "note"), records: []),
         Document(header: Record("name", "note"), records: [Record("a", "b"), Record("c", "")]),
@@ -99,6 +99,14 @@ import Testing
                 }
             }
         }
+    }
+
+    @Test
+    func `a control character is written as it is and read back leniently`() throws(IETF.RFC.`4180`.Error) {
+        let document = Document(records: [Record("a\tb", "\0")])
+        let format = Format(strictness: .lenient)
+        #expect(String(document) == "a\tb,\0\r\n")
+        #expect(try Document(String(document), format: format) == document)
     }
 
     @Test

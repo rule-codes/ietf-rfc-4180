@@ -64,7 +64,12 @@ extension IETF.RFC.`4180`.Reader {
     private mutating func take(_ octet: UInt8) throws(IETF.RFC.`4180`.Error) -> IETF.RFC.`4180`.Record? {
         switch state {
         case .quoted:
-            if octet == ASCII.Code.quotationMark.underlying { state = .closed } else { field.append(octet) }
+            if octet == ASCII.Code.quotationMark.underlying {
+                state = .closed
+            } else {
+                if octet != ASCII.Code.cr.underlying, octet != ASCII.Code.lf.underlying { try admit(octet) }
+                field.append(octet)
+            }
             return nil
 
         case .ending(let place):
@@ -112,8 +117,14 @@ extension IETF.RFC.`4180`.Reader {
 
     private mutating func append(_ octet: UInt8) throws(IETF.RFC.`4180`.Error) {
         if case .closed = state { throw IETF.RFC.`4180`.Error(.trailing, at: here) }
+        try admit(octet)
         field.append(octet)
         state = .plain
+    }
+
+    private func admit(_ octet: UInt8) throws(IETF.RFC.`4180`.Error) {
+        guard format.strictness == .strict, ASCII.Classification.isControl(octet), octet != format.separator.code.underlying else { return }
+        throw IETF.RFC.`4180`.Error(.control, at: here)
     }
 
     private mutating func endField() throws(IETF.RFC.`4180`.Error) {

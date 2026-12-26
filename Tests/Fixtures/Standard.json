@@ -30,6 +30,11 @@
       "clauses": ["rule non-escaped"],
       "code": ["IETF.RFC.4180.Reader.read", "IETF.RFC.4180.Error.Reason.quote"],
       "tests": ["rule 4: fields are separated by commas and keep their spaces", "what breaks the form is refused with its line and column"]
+    },
+    {
+      "clauses": ["rule TEXTDATA"],
+      "code": ["IETF.RFC.4180.Reader.read", "IETF.RFC.4180.Error.Reason.control"],
+      "tests": ["a control character is refused when read strictly and is text when read leniently", "characters outside ASCII are text when read strictly"]
     }
   ],
   "left out": [
@@ -47,11 +52,6 @@
       "clauses": ["section 5"],
       "reason": "advice",
       "why": "It points to section 3, which warns of hostile and private data in general and names no check."
-    },
-    {
-      "clauses": ["rule TEXTDATA"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#346"
     }
   ]
 }
