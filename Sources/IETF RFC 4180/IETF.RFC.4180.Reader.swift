@@ -139,7 +139,7 @@ extension IETF.RFC.`4180`.Reader {
         try endField()
         let count = expected ?? fields.count
         guard format.strictness == .lenient || fields.count == count else {
-            throw IETF.RFC.`4180`.Error(.length(expected: Cardinal(UInt(count)), found: Cardinal(UInt(fields.count))), at: first)
+            throw IETF.RFC.`4180`.Error(.length(expected: Cardinal(UInt(clamping: count)), found: Cardinal(UInt(fields.count))), at: first)
         }
         expected = count
         defer { fields = [] }
@@ -150,7 +150,7 @@ extension IETF.RFC.`4180`.Reader {
         let isReturn = octet == ASCII.Code.cr.underlying
         let isFeed = octet == ASCII.Code.lf.underlying
         here = Text.Location(
-            line: isReturn || (isFeed && !isAfterReturn) ? Text.Line.Number(here.line.underlying + 1) : here.line,
+            line: isReturn || (isFeed && !isAfterReturn) ? Text.Line.Number(here.line.underlying &+ 1) : here.line,
             column: isReturn || isFeed ? 1 : Text.Line.Column(_unchecked: here.column.underlying.add.saturating(.one))
         )
         isAfterReturn = isReturn
