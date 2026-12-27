@@ -1,5 +1,7 @@
 # ietf-rfc-4180
 
+An independent implementation of IETF RFC 4180. Not affiliated with, endorsed by or certified by the IETF.
+
 RFC 4180: comma-separated values.
 
 Class: standard.
@@ -61,5 +63,6 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 ## Left out
 
-- The media type `text/csv` (sections 3 and 4): another package's, [iana-media-types](https://github.com/rule-codes/iana-media-types). The values of its parameter `header` are here, as `Header`.
-- The introduction and the security advice (sections 1 and 5): they ask nothing that code can carry out.
+- Section 1: advice that code cannot carry out. It says why the format is written down and asks nothing of a program.
+- Sections 3 and 4: in another package: rule-codes/iana-media-types has text/csv; the values of its parameter header are IETF.RFC.4180.Header here
+- Section 5: advice that code cannot carry out. It points to section 3, which warns of hostile and private data in general and names no check.
