@@ -151,7 +151,7 @@ extension IETF.RFC.`4180`.Reader {
         let isFeed = octet == ASCII.Code.lf.underlying
         here = Text.Location(
             line: isReturn || (isFeed && !isAfterReturn) ? Text.Line.Number(here.line.underlying + 1) : here.line,
-            column: isReturn || isFeed ? 1 : Text.Line.Column(_unchecked: here.column.underlying + .one)
+            column: isReturn || isFeed ? 1 : Text.Line.Column(_unchecked: here.column.underlying.add.saturating(.one))
         )
         isAfterReturn = isReturn
     }
