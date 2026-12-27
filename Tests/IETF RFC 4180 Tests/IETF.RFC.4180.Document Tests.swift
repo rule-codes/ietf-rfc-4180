@@ -1,12 +1,53 @@
 import ASCII
 import Byte
+import Foundation
 import IETF_RFC_4180
+import IETF_RFC_8259
 import Testing
+import Text
+
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
 
 @Suite struct `IETF.RFC.4180.Document Tests` {
     typealias Document = IETF.RFC.`4180`.Document
     typealias Format = IETF.RFC.`4180`.Format
     typealias Record = IETF.RFC.`4180`.Record
+
+    static let spectrum = "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec"
+
+    static let cases = [
+        "comma_in_quotes", "empty", "empty_crlf", "escaped_quotes", "json", "location_coordinates", "newlines", "newlines_crlf",
+        "quotes_and_newlines", "simple", "simple_crlf", "utf8",
+    ]
+
+    static let differences = [
+        "location_coordinates": "refused: a quote stands in a field that is not quoted, which section 2 rule 5 forbids"
+    ]
+
+    static func fetch(_ path: String) async throws -> [Byte] {
+        let url = try #require(URL(string: "\(spectrum)/\(path)"))
+        let (data, response) = try await URLSession.shared.data(from: url)
+        try #require((response as? HTTPURLResponse)?.statusCode == 200, "\(url)")
+        return data.map { Byte($0) }
+    }
+
+    static func csv(_ name: String) async throws -> [Byte] {
+        let stored = try await fetch("csvs/\(name).csv")
+        guard name.hasSuffix("_crlf") else { return stored }
+        let feed = Byte(bitPattern: ASCII.Code.lf.underlying)
+        let returned = Byte(bitPattern: ASCII.Code.cr.underlying)
+        return stored.flatMap { $0 == feed ? [returned, feed] : [$0] }
+    }
+
+    static func matches(_ document: Document, _ expected: IETF.RFC.`8259`.Value) -> Bool {
+        let objects = expected.array ?? [expected]
+        guard let names = document.header?.fields, objects.count == document.records.count else { return false }
+        return zip(document.records, objects).allSatisfy { record, object in
+            record.fields.count == names.count && zip(names, record.fields).allSatisfy { object[$0]?.string == $1 }
+        }
+    }
 
     static let documents: [Document] = [
         Document(records: []),
@@ -130,5 +171,32 @@ import Testing
         #expect(String(Document(records: [Record("")])) == "\"\"\r\n")
         #expect(try Document("\r\n").records == [Record("")])
         #expect(try Document("").records.isEmpty)
+    }
+
+    @Test
+    func `every case of csv-spectrum is read as its JSON says`() async throws {
+        var differing: [String] = []
+        var strict: [String] = []
+        for name in Self.cases {
+            let csv = try await Self.csv(name)
+            let expected = try IETF.RFC.`8259`.Decode.parse(try await Self.fetch("json/\(name).json"))
+            do throws(IETF.RFC.`4180`.Error) {
+                let document = try Document(csv, format: Format(header: .present, strictness: .lenient))
+                if !Self.matches(document, expected) { differing.append(name) }
+            } catch {
+                #expect(error == IETF.RFC.`4180`.Error(.quote, at: Text.Location(line: 2, column: 24)), "\(name)")
+                differing.append(name)
+            }
+            do throws(IETF.RFC.`4180`.Error) {
+                let document = try Document(csv, format: Format(header: .present))
+                #expect(try Document(csv, format: Format(header: .present, strictness: .lenient)) == document, "\(name)")
+                strict.append(name)
+            } catch {
+                #expect(error.reason == .ending || error.reason == .quote, "\(name): \(error)")
+            }
+        }
+        #expect(differing == Self.differences.keys.sorted())
+        #expect(strict == ["empty_crlf", "newlines_crlf", "simple_crlf"])
+        #expect(Self.cases.count == 12)
     }
 }
