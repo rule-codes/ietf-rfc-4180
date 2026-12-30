@@ -60,14 +60,14 @@ import Text
         Document(header: Record("name", "note"), records: [Record("a", "b"), Record("c", "")]),
     ]
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule file`, .`rule CRLF`, .`rule CR`, .`rule LF`))
     func `rule 1: each record is on a line of its own`() throws(IETF.RFC.`4180`.Error) {
         let document = try Document("aaa,bbb,ccc\r\nzzz,yyy,xxx\r\n")
         #expect(document == Document(records: [Record("aaa", "bbb", "ccc"), Record("zzz", "yyy", "xxx")]))
         #expect(String(document) == "aaa,bbb,ccc\r\nzzz,yyy,xxx\r\n")
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule file`, .`rule CRLF`, .`rule CR`, .`rule LF`))
     func `rule 2: the last record may have no line break`() throws(IETF.RFC.`4180`.Error) {
         let text = "aaa,bbb,ccc\r\nzzz,yyy,xxx"
         let document = try Document(text)
@@ -75,7 +75,7 @@ import Text
         #expect(String(document, format: Format(termination: .unterminated)) == text)
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule header`, .`rule name`))
     func `rule 3: the first line may be a header, as the caller or the media type's parameter says`() throws {
         let text = "field_name,field_name,field_name\r\naaa,bbb,ccc\r\nzzz,yyy,xxx\r\n"
         let names = Record("field_name", "field_name", "field_name")
@@ -89,20 +89,20 @@ import Text
         #expect(try Document(text, format: Format(header: absent)) == Document(records: [names] + records))
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule record`, .`rule field`, .`rule COMMA`, .`rule non-escaped`))
     func `rule 4: fields are separated by commas and keep their spaces`() throws(IETF.RFC.`4180`.Error) {
         #expect(try Document("aaa,bbb,ccc").records == [Record("aaa", "bbb", "ccc")])
         #expect(try Document(" aaa ,, ccc").records == [Record(" aaa ", "", " ccc")])
         #expect(try Document("aaa,").records == [Record("aaa", "")])
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule escaped`, .`rule DQUOTE`))
     func `rule 5: a field may be quoted`() throws(IETF.RFC.`4180`.Error) {
         let document = try Document("\"aaa\",\"bbb\",\"ccc\"\r\nzzz,yyy,xxx")
         #expect(document.records == [Record("aaa", "bbb", "ccc"), Record("zzz", "yyy", "xxx")])
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule escaped`, .`rule DQUOTE`))
     func `rule 6: a quoted field may hold line breaks, quotes and commas`() throws(IETF.RFC.`4180`.Error) {
         let text = "\"aaa\",\"b\r\nbb\",\"ccc\"\r\nzzz,yyy,xxx"
         let document = try Document(text)
@@ -110,7 +110,7 @@ import Text
         #expect(String(document) == "aaa,\"b\r\nbb\",ccc\r\nzzz,yyy,xxx\r\n")
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule escaped`, .`rule DQUOTE`))
     func `rule 7: a quote in a quoted field is doubled`() throws(IETF.RFC.`4180`.Error) {
         let text = "\"aaa\",\"b\"\"bb\",\"ccc\""
         let document = try Document(text)

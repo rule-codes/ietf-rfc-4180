@@ -20,12 +20,12 @@ import Text
         ("a,b\r\n\r\n", error(.length(expected: 2, found: 1), 2, 1)),
     ]
 
-    @Test(arguments: refusals)
+    @Test(.tags(.`rule non-escaped`), arguments: refusals)
     func `what breaks the form is refused with its line and column`(text: String, expected: IETF.RFC.`4180`.Error) {
         #expect(throws: expected) { try Document(text) }
     }
 
-    @Test(arguments: [("a\nb", error(.ending, 1, 2)), ("ab\rc", error(.ending, 1, 3)), ("a\r\nb\r", error(.ending, 2, 2))])
+    @Test(.tags(.`rule file`, .`rule CRLF`, .`rule CR`, .`rule LF`), arguments: [("a\nb", error(.ending, 1, 2)), ("ab\rc", error(.ending, 1, 3)), ("a\r\nb\r", error(.ending, 2, 2))])
     func `a bare line break is refused when read strictly and ends a record when read leniently`(
         text: String,
         expected: IETF.RFC.`4180`.Error
@@ -34,13 +34,16 @@ import Text
         #expect(try Document(text, format: Format(strictness: .lenient)).records.count == 2)
     }
 
-    @Test(arguments: [
-        ("a\tb", error(.control, 1, 2)),
-        ("\0", error(.control, 1, 1)),
-        ("a,b\r\nc,\u{1B}", error(.control, 2, 3)),
-        ("a\r\n\"b\r\n\u{7F}\"", error(.control, 3, 1)),
-        ("\"\t\"", error(.control, 1, 2)),
-    ])
+    @Test(
+        .tags(.`rule TEXTDATA`),
+        arguments: [
+            ("a\tb", error(.control, 1, 2)),
+            ("\0", error(.control, 1, 1)),
+            ("a,b\r\nc,\u{1B}", error(.control, 2, 3)),
+            ("a\r\n\"b\r\n\u{7F}\"", error(.control, 3, 1)),
+            ("\"\t\"", error(.control, 1, 2)),
+        ]
+    )
     func `a control character is refused when read strictly and is text when read leniently`(
         text: String,
         expected: IETF.RFC.`4180`.Error
@@ -57,7 +60,7 @@ import Text
         #expect(throws: Self.error(.control, 1, 3)) { try Document("a\t\0", format: format) }
     }
 
-    @Test
+    @Test(.tags(.`rule TEXTDATA`))
     func `characters outside ASCII are text when read strictly`() throws(IETF.RFC.`4180`.Error) {
         #expect(try Document("é,\u{85}").records.map(\.fields) == [["é", "\u{85}"]])
     }
@@ -78,7 +81,7 @@ import Text
         #expect(throws: Self.error(.encoding, 1, 3)) { try Document(bytes) }
     }
 
-    @Test
+    @Test(.tags(.`rule header`, .`rule name`))
     func `a header that is said to be present and is not there is refused`() {
         #expect(throws: Self.error(.header, 1, 1)) { try Document("", format: Format(header: .present)) }
     }
