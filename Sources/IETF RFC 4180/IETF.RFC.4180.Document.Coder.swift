@@ -31,3 +31,7 @@ extension IETF.RFC.`4180`.Document.Coder {
         output.serialize(into: &buffer, format: format)
     }
 }
+
+extension IETF.RFC.`4180`.Document.Coder: Swift.Sendable where Input: Swift.Sendable, Buffer: Swift.Sendable {}
+extension IETF.RFC.`4180`.Document.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+extension IETF.RFC.`4180`.Document.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
