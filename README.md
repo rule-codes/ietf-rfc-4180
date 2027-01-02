@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Only this package's own tests cover it: no public test program and no public test data does.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-4180", branch: "main")`
@@ -52,6 +54,10 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `IETF.RFC.4180.Separator` (struct)
 - `IETF.RFC.4180.Strictness` (enum)
 - `IETF.RFC.4180.Termination` (enum)
+
+## Later documents
+
+- Follows RFC 7111: Section 2 defines optional URI fragment identifiers that select rows, columns or cells of text/csv; this package reads and writes CSV and does not resolve fragments.
 
 ## Left out
 
