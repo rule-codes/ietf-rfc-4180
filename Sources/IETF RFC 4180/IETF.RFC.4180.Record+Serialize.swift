@@ -9,7 +9,7 @@ extension IETF.RFC.`4180`.Record {
         for (index, field) in fields.enumerated() {
             if index > 0 { buffer.append(format.separator.code.byte) }
             guard format.quoting == .always || fields == [""] || Self.needsQuotes(field, separator: format.separator) else {
-                buffer.append(contentsOf: field.utf8.lazy.map(Byte.init(bitPattern:)))
+                buffer.append(bitPatterns: field.utf8)
                 continue
             }
             let quote = ASCII.Code.quotationMark

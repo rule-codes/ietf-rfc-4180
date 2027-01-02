@@ -139,7 +139,7 @@ extension IETF.RFC.`4180`.Reader {
         try endField()
         let count = expected ?? fields.count
         guard format.strictness == .lenient || fields.count == count else {
-            throw IETF.RFC.`4180`.Error(.length(expected: Cardinal(UInt(clamping: count)), found: Cardinal(UInt(fields.count))), at: first)
+            throw IETF.RFC.`4180`.Error(.length(expected: Cardinal(UInt(clamping: count)), found: Cardinal(counting: fields)), at: first)
         }
         expected = count
         defer { fields = [] }
